@@ -11,6 +11,12 @@
   },
   "branches": [
     {
+      "name": "6",
+      "constraint": "^6.0",
+      "php": "8.5",
+      "phpPolicy": "pinned"
+    },
+    {
       "name": "5",
       "constraint": "^5.0",
       "php": "8.5",
