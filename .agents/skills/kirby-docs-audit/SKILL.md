@@ -24,7 +24,8 @@ Fetch these four pages and treat them as the source of truth:
 | <https://github.com/getkirby/plainkit> | The site skeleton, and the layout the build rearranges |
 
 Check the docs for the **oldest** branch in `versions.json` as well, not just
-the newest — `v4.getkirby.com` mirrors the Kirby 4 documentation.
+the newest — once a major is no longer the current one, `v<major>.getkirby.com`
+mirrors its documentation, for example `v5.getkirby.com` for Kirby 5.
 
 ## Checks
 

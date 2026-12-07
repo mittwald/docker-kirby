@@ -12,9 +12,10 @@ The images are rebuilt every day, so a `docker pull` picks up Kirby patch releas
 | Tag | Kirby | PHP | Notes |
 | --- | --- | --- | --- |
 | `5`, `5.x`, `5.x.y`, `latest` | Kirby 5 | 8.4 | Current release |
-| `4`, `4.x`, `4.x.y` | Kirby 4 | 8.4 | Previous release |
 
 Every branch also publishes the exact patch version, so `mittwald/kirby:5.5.3` pins one Kirby release while `mittwald/kirby:5` follows the branch. Images are built for `linux/amd64` and `linux/arm64`.
+
+Kirby 4 reached its [end of life](https://getkirby.com/security) on November 28, 2026, and is no longer built. The `4`, `4.x` and `4.x.y` tags stay on Docker Hub as they were last published, but they receive no more Kirby, PHP or distribution updates.
 
 ## Quick start
 
