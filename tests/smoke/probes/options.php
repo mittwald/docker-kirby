@@ -56,8 +56,24 @@ echo json_encode([
 
 	// The login code mail takes its sender from auth.challenge.email.*, not
 	// from the transport. The recipient does not have to exist as an account.
-	'challenge' => $attempt(static fn () => Kirby\Cms\Auth\EmailChallenge::create(
-		new Kirby\Cms\User(['email' => 'editor@example.com']),
-		['mode' => 'login', 'timeout' => 600],
-	)),
+	//
+	// Kirby 6 moved the challenge classes out of `Kirby\Cms\Auth` and turned
+	// `create()` into an instance method, so the trigger differs by major.
+	'challenge' => $attempt(static function () {
+		$user = new Kirby\Cms\User(['email' => 'editor@example.com']);
+
+		if (version_compare(Kirby::version(), '6.0.0', '>=')) {
+			(new Kirby\Auth\Challenge\EmailChallenge(
+				user:    $user,
+				type:    'email',
+				mode:    'login',
+				timeout: 600,
+			))->create();
+		} else {
+			Kirby\Cms\Auth\EmailChallenge::create(
+				$user,
+				['mode' => 'login', 'timeout' => 600],
+			);
+		}
+	}),
 ]);

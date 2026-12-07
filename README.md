@@ -11,8 +11,9 @@ The images are rebuilt every day, so a `docker pull` picks up Kirby patch releas
 
 | Tag | Kirby | PHP | Notes |
 | --- | --- | --- | --- |
-| `5`, `5.x`, `5.x.y`, `latest` | Kirby 5 | 8.4 | Current release |
-| `4`, `4.x`, `4.x.y` | Kirby 4 | 8.4 | Previous release |
+| `6`, `6.x`, `6.x.y` | Kirby 6 | 8.5 | Current release |
+| `5`, `5.x`, `5.x.y`, `latest` | Kirby 5 | 8.4 | Previous release |
+| `4`, `4.x`, `4.x.y` | Kirby 4 | 8.4 | |
 
 Every branch also publishes the exact patch version, so `mittwald/kirby:5.5.3` pins one Kirby release while `mittwald/kirby:5` follows the branch. Images are built for `linux/amd64` and `linux/arm64`.
 
