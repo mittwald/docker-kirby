@@ -30,10 +30,18 @@ on:
         description: Short human-readable name of the task, used in logs.
         type: string
         required: true
-      branch-prefix:
-        description: Working branch name; the date is appended.
+      branch:
+        description: Exact working branch name, for a caller that knows what
+          the run is about before it starts. Naming the branch after that
+          subject lets the caller find an earlier run's open pull request on
+          it and skip the run. Set either this or branch-prefix.
         type: string
-        required: true
+        default: ""
+      branch-prefix:
+        description: Working branch name when the subject of the run is not
+          known in advance; the date is appended.
+        type: string
+        default: ""
       prompt:
         description: The task-specific instructions handed to the agent.
         type: string
@@ -69,6 +77,7 @@ jobs:
       issues: read
     outputs:
       results: ${{ steps.collect.outputs.results }}
+      branch: ${{ steps.branch.outputs.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,10 +114,29 @@ jobs:
           git config user.name "mittwald-machine[bot]"
           git config user.email "opensource@mittwald.de"
 
+      # Named once, here, and handed to the publish job, so that a run that
+      # crosses midnight UTC still pushes to the branch it worked on.
       - name: Create working branch
+        id: branch
         env:
+          BRANCH: ${{ inputs.branch }}
           BRANCH_PREFIX: ${{ inputs.branch-prefix }}
-        run: git checkout -B "${BRANCH_PREFIX}-$(date -u +%Y-%m-%d)"
+        run: |
+          if [ -n "$BRANCH" ] && [ -n "$BRANCH_PREFIX" ]; then
+            echo "::error::set either branch or branch-prefix, not both" >&2
+            exit 1
+          fi
+          if [ -n "$BRANCH" ]; then
+            name="$BRANCH"
+          elif [ -n "$BRANCH_PREFIX" ]; then
+            name="${BRANCH_PREFIX}-$(date -u +%Y-%m-%d)"
+          else
+            echo "::error::set branch or branch-prefix" >&2
+            exit 1
+          fi
+          git check-ref-format --branch "$name" > /dev/null
+          git checkout -B "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - name: Gather briefing
         env:
@@ -331,7 +359,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_USER_TOKEN }}
           RESULTS: ${{ runner.temp }}/agent-results
-          BRANCH_PREFIX: ${{ inputs.branch-prefix }}
+          WORKING_BRANCH: ${{ needs.agent.outputs.branch }}
           TASK: ${{ inputs.task }}
           ALLOW_PUBLISH_RERUN: ${{ inputs.allow-publish-rerun }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -357,7 +385,11 @@ jobs:
           }
 
           if [ -f "$RESULTS/changes.bundle" ]; then
-            branch="${BRANCH_PREFIX}-$(date -u +%Y-%m-%d)"
+            branch="$WORKING_BRANCH"
+            if [ -z "$branch" ]; then
+              echo "::error::the agent job named no working branch" >&2
+              exit 1
+            fi
 
             git fetch --no-tags "$RESULTS/changes.bundle" HEAD
             head="$(git rev-parse FETCH_HEAD)"
