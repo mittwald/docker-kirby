@@ -53,4 +53,4 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: mittwald/kirby
           readme-filepath: ./README.md
-          short-description: Kirby CMS on FrankenPHP, built daily for Kirby 4 and 5
+          short-description: Kirby CMS on FrankenPHP, built daily for every supported Kirby major
