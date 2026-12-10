@@ -213,8 +213,10 @@ $refuse = function () use ($paths): void {
 	$persisted = require __DIR__ . '/persisted.php';
 
 	if ($persisted($paths['site']) === false) {
+		// Named, because Kirby 5 reads a positional string through its
+		// deprecated $args parameter, and Kirby 6 has dropped that parameter.
 		throw new Kirby\Exception\PermissionException(
-			'Languages are stored in ' . $paths['site'] . '/languages, which this container does not keep: ' .
+			message: 'Languages are stored in ' . $paths['site'] . '/languages, which this container does not keep: ' .
 			'the change would be lost when the container is replaced. Mount a volume at ' . $paths['site'] .
 			', or add the language to site/languages in your own image.'
 		);
