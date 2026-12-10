@@ -38,7 +38,8 @@ jobs:
       contents: write
       pull-requests: write
     outputs:
-      handoffs: ${{ steps.check.outputs.handoffs }}
+      handoffs: ${{ steps.pending.outputs.handoff }}
+      branch: ${{ steps.pending.outputs.branch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +53,28 @@ jobs:
         env:
           REPORT: ${{ steps.check.outputs.report }}
         run: printf '%s\n' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
+      # The new major stays missing from versions.json on main until its pull
+      # request is merged, so every run until then finds it again. The branch
+      # is named after the major, and while a pull request from it is open,
+      # the agent is not started: another run would only force-push a fresh
+      # attempt over the one under review. A closed pull request does not
+      # count, so the next run starts over.
+      - name: Look for an open pull request for the same major
+        id: pending
+        if: steps.check.outputs.handoffs == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: automation/add-kirby-branch-${{ steps.check.outputs.handoff-majors }}
+        run: |
+          open="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json url --jq '.[].url')"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          if [ -n "$open" ]; then
+            printf '\nNot handed to the agent again: %s is still open.\n' "$open" >> "$GITHUB_STEP_SUMMARY"
+            echo "handoff=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "handoff=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # Mechanical and verifiable: CI builds and smoke tests the proposal, so a
       # green run means the new PHP version actually boots and serves Kirby.
@@ -95,7 +118,7 @@ jobs:
     uses: ./.github/workflows/agent-task.yml
     with:
       task: add-kirby-branch
-      branch-prefix: automation/add-kirby-branch
+      branch: ${{ needs.propose.outputs.branch }}
       briefing-command: python3 scripts/check-updates.py --briefing-to "$BRIEFING"
       prompt: |
         A new Kirby major has been released that this repository does not build

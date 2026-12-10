@@ -332,6 +332,10 @@ def main() -> int:
         with open(output, "a", encoding="utf-8") as handle:
             handle.write(f"changed={'true' if changed else 'false'}\n")
             handle.write(f"handoffs={'true' if handoffs else 'false'}\n")
+            # Names the agent's branch after what the run is about, so the
+            # next run can tell that a pull request for it is already open.
+            majors = sorted(handoff["major"] for handoff in handoffs)
+            handle.write(f"handoff-majors={'-'.join(map(str, majors))}\n")
             handle.write("report<<EOF\n" + report + "\nEOF\n")
 
     return 0
